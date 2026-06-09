@@ -1,0 +1,933 @@
+
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>המערכת // SOLO LEVELING</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&display=swap');
+:root{
+  --c:#00E5FF;--cg:rgba(0,229,255,.6);--cm:rgba(0,229,255,.14);
+  --p:#D500F9;--pg:rgba(213,0,249,.5);--pm:rgba(213,0,249,.14);
+  --g:#10b981;--gg:rgba(16,185,129,.5);
+  --r:#FF1744;--rg:rgba(255,23,68,.5);
+  --bg:#020617;--s0:rgba(4,12,32,.97);--s1:rgba(6,16,44,.92);--s2:rgba(8,22,54,.82);
+  --bd:rgba(0,229,255,.15);--bdb:rgba(0,229,255,.45);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{
+  background:#020617;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 15% -5%,rgba(0,229,255,.08) 0%,transparent 65%),
+    radial-gradient(ellipse 65% 40% at 85% 105%,rgba(213,0,249,.07) 0%,transparent 65%),
+    linear-gradient(rgba(6,182,212,.018) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(6,182,212,.018) 1px,transparent 1px);
+  background-size:100% 100%,100% 100%,28px 28px,28px 28px;
+  font-family:'Heebo',sans-serif;
+  color:#e2e8f0;user-select:none;overflow-x:hidden;min-height:100vh;
+}
+body::after{content:'';position:fixed;inset:0;background:linear-gradient(transparent 50%,rgba(0,229,255,.013) 50%);background-size:100% 4px;pointer-events:none;z-index:999;}
+.mono{font-family:'Share Tech Mono',monospace;}
+.orb{font-family:'Orbitron',sans-serif;}
+.heb{font-family:'Heebo',sans-serif;}
+
+/* GLASS */
+.glass{background:var(--s2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--bd);}
+.glass-hi{background:var(--s1);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--bdb);box-shadow:0 0 28px rgba(0,229,255,.07),inset 0 1px 0 rgba(0,229,255,.1);}
+
+/* GLOW */
+.glow-c{color:var(--c);text-shadow:0 0 20px rgba(0,229,255,.9),0 0 40px rgba(0,229,255,.4);animation:pulse-c 3s infinite ease-in-out;}
+.glow-p{text-shadow:0 0 18px rgba(213,0,249,.9),0 0 38px rgba(213,0,249,.4);}
+.bglow-c{border:1px solid var(--bdb);box-shadow:0 0 22px rgba(0,229,255,.12),inset 0 0 16px rgba(0,229,255,.04);}
+.bglow-r{border:1px solid var(--r)!important;box-shadow:0 0 28px var(--rg),inset 0 0 18px rgba(255,23,68,.06)!important;}
+.bglow-p{border:1px solid var(--p)!important;box-shadow:0 0 28px var(--pg),inset 0 0 18px rgba(213,0,249,.06)!important;}
+
+/* ANIMATIONS */
+@keyframes pulse-c{0%,100%{text-shadow:0 0 14px rgba(0,229,255,.6);opacity:.9}50%{text-shadow:0 0 30px rgba(0,229,255,1),0 0 60px rgba(0,229,255,.5);opacity:1}}
+@keyframes page-in{0%{opacity:0;transform:scale(.97) translateY(8px);filter:blur(4px)}100%{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}}
+@keyframes modal-pop{0%{opacity:0;transform:scale(.85) translateY(30px);filter:brightness(2) blur(6px)}70%{filter:brightness(1.1)}100%{opacity:1;transform:scale(1) translateY(0);filter:brightness(1)}}
+@keyframes emergency{0%,100%{background:#0a0002}50%{background:#160306;box-shadow:inset 0 0 80px rgba(255,23,68,.2)}}
+@keyframes pulse-node{0%,100%{box-shadow:0 0 18px rgba(0,229,255,.4),inset 0 0 10px rgba(0,229,255,.12);border-color:rgba(0,229,255,.7)}50%{box-shadow:0 0 35px rgba(0,229,255,.85),inset 0 0 20px rgba(0,229,255,.28);border-color:#00E5FF}}
+@keyframes radar{0%{transform:scale(.8);opacity:.85}100%{transform:scale(1.9);opacity:0}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float-up{0%{opacity:0;transform:translateX(-50%) translateY(14px)}100%{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes wave{0%,100%{transform:translateY(0)}25%{transform:translateY(-3px)}75%{transform:translateY(3px)}}
+@keyframes xp-glow{0%,100%{opacity:.6}50%{opacity:1}}
+
+.page-anim{animation:page-in .3s cubic-bezier(.215,.61,.355,1) both;}
+.anim-emergency{animation:emergency 1.5s infinite ease-in-out;}
+
+/* BUTTONS */
+.btn{position:relative;overflow:hidden;transition:all .18s cubic-bezier(.25,.46,.45,.94);cursor:pointer;}
+.btn::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,229,255,.09),transparent 65%);opacity:0;transition:opacity .18s;}
+.btn:hover::after{opacity:1;}
+.btn:hover{filter:brightness(1.2);}
+.btn:active{transform:scale(.91)!important;filter:brightness(.76);}
+
+/* NAV */
+.nav-on{color:var(--c)!important;text-shadow:0 0 10px rgba(0,229,255,.7);}
+.nav-on svg{filter:drop-shadow(0 0 5px rgba(0,229,255,.8));}
+
+/* SCROLL */
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(0,229,255,.22);border-radius:2px;}
+
+/* RANK BADGE */
+.rank-badge{background:linear-gradient(135deg,rgba(168,85,247,.22),rgba(213,0,249,.15));border:1px solid rgba(168,85,247,.42);box-shadow:0 0 16px rgba(168,85,247,.2);}
+
+/* TIMER */
+.timer-card{background:linear-gradient(135deg,rgba(0,229,255,.055),rgba(4,12,32,.97) 50%,rgba(213,0,249,.045));position:relative;overflow:hidden;}
+.timer-card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:conic-gradient(from 0deg,transparent,rgba(0,229,255,.016) 180deg,transparent);animation:spin 28s linear infinite;pointer-events:none;}
+
+/* XP BARS */
+.xp-fill{background:linear-gradient(90deg,#7C3AED,#A855F7,#D500F9,#A855F7);background-size:200% 100%;animation:shimmer 3s linear infinite;box-shadow:0 0 10px rgba(168,85,247,.5);}
+.lv-fill{background:linear-gradient(90deg,#0ea5e9,#06b6d4,#00E5FF,#06b6d4);background-size:200% 100%;animation:shimmer 4s linear infinite;box-shadow:0 0 8px rgba(0,229,255,.4);}
+
+/* QUEST TILES */
+.q-tile{position:relative;transition:all .22s cubic-bezier(.4,0,.2,1);}
+.q-tile::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 2px 2px 0;transition:all .25s;}
+.q-pending::before{background:rgba(0,229,255,.32);}
+.q-done::before{background:var(--g);box-shadow:0 0 8px var(--gg);}
+.q-skip::before{background:rgba(100,116,139,.2);}
+
+/* ROADMAP */
+.rmap-svg{position:absolute;top:0;left:50%;transform:translateX(-50%);width:4px;height:100%;pointer-events:none;z-index:0;overflow:visible;}
+.rmap-bg-line{stroke:#0b1830;stroke-width:4;fill:none;}
+.rmap-fill-line{stroke:url(#rmapgrad);stroke-width:4;fill:none;stroke-dasharray:4000;stroke-dashoffset:4000;transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 0 7px rgba(0,229,255,.8)) drop-shadow(0 0 16px rgba(168,85,247,.5));}
+.rmap-connector{position:absolute;top:50%;left:50%;transform:translateX(-50%);width:2px;z-index:1;}
+
+/* Node rings outside overflow:hidden */
+.node-ring-wrap{position:relative;}
+.node-ring-wrap::before,.node-ring-wrap::after{content:'';position:absolute;border-radius:50%;border:1px solid rgba(0,229,255,.55);pointer-events:none;}
+.node-ring-wrap::before{inset:-7px;animation:radar 2s infinite cubic-bezier(.25,.46,.45,.94);}
+.node-ring-wrap::after{inset:-14px;animation:radar 2s .55s infinite cubic-bezier(.25,.46,.45,.94);}
+.node-pulse{animation:pulse-node 2s infinite ease-in-out!important;opacity:1!important;}
+.node-done-style{border-color:var(--g)!important;opacity:.6!important;filter:grayscale(.45) brightness(.68);box-shadow:0 0 10px var(--gg);}
+
+/* HOLOGRAM CARD */
+.hcard{background:rgba(2,6,23,.93);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(0,229,255,.18);box-shadow:0 2px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(0,229,255,.07);transition:all .28s ease;}
+.hcard-active{border-color:rgba(0,229,255,.72)!important;box-shadow:0 0 24px rgba(0,229,255,.18),inset 0 0 18px rgba(0,229,255,.06)!important;}
+.hcard-done{border-color:rgba(16,185,129,.22)!important;opacity:.5;filter:grayscale(.3);}
+.rmap-ghost{opacity:.22;border:1.5px dashed rgba(0,229,255,.4);border-radius:8px;}
+.rmap-drag{opacity:1;transform:scale(1.05);z-index:50;box-shadow:0 14px 44px rgba(0,0,0,.65);}
+
+/* HEATMAP */
+.hm-cell{transition:all .14s ease;cursor:pointer;}
+.hm-cell:hover{transform:scale(1.35);z-index:10;filter:brightness(1.5);}
+.hm-empty{background:rgba(12,20,40,.78);border-color:rgba(25,38,60,.6);color:#243350;}
+.hm-full{background:linear-gradient(135deg,#065f46,#10b981);border-color:#34d399;color:#022c22;box-shadow:0 0 8px var(--gg);}
+.hm-partial{background:linear-gradient(135deg,#92400e,#f59e0b);border-color:#fbbf24;color:#3d1a00;box-shadow:0 0 7px rgba(245,158,11,.4);}
+.hm-zero{background:linear-gradient(135deg,#881337,#f43f5e);border-color:#fb7185;color:#3d0010;box-shadow:0 0 7px rgba(244,63,94,.35);}
+.hm-future{background:rgba(8,14,30,.45);border-color:rgba(18,28,52,.35);color:#131e34;cursor:default;}
+.hm-today{outline:2px solid rgba(0,229,255,.9);outline-offset:2px;}
+
+/* MODAL */
+.mo{background:rgba(2,6,23,.95);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);}
+
+/* PIE CHART MODAL */
+.pie-wrap{position:relative;display:flex;align-items:center;justify-content:center;}
+
+input[type=text],input[type=number]{-webkit-appearance:none;appearance:none;transition:border-color .18s,box-shadow .18s;}
+input:focus{outline:none;border-color:rgba(0,229,255,.6)!important;box-shadow:0 0 0 3px rgba(0,229,255,.07),0 0 14px rgba(0,229,255,.1)!important;}
+</style>
+</head>
+<body class="min-h-screen pb-24">
+
+<main class="w-full max-w-md mx-auto px-4 pt-5">
+
+<!-- ═══════════ DASHBOARD ═══════════ -->
+<div id="page-dashboard" class="space-y-4 page-anim">
+
+  <!-- Header -->
+  <div class="flex justify-between items-center pb-3" style="border-bottom:1px solid rgba(30,41,59,.55)">
+    <div>
+      <p class="mono text-[9px] tracking-[.28em] mb-1" style="color:rgba(0,229,255,.38)">SYSTEM ONLINE // ACTIVE</p>
+      <h1 class="text-lg font-bold text-white heb" style="letter-spacing:.02em">שחקן: <span id="player-rank-display" class="orb text-purple-400 transition-all duration-500">E-</span></h1>
+    </div>
+    <div id="completion-badge" onclick="openPlayerStats()" class="rank-badge px-3 py-1.5 rounded-xl mono text-xs font-bold cursor-pointer" style="color:var(--c)">0% הושלם</div>
+  </div>
+
+  <!-- LEVEL + XP DUAL PROGRESS -->
+  <div class="glass p-4 rounded-2xl space-y-3">
+    <!-- Level progress (XP bar) -->
+    <div class="space-y-1.5">
+      <div class="flex justify-between items-center">
+        <span class="heb text-[12px] font-semibold" style="color:rgba(168,85,247,.9)">ניסיון שלב נוכחי</span>
+        <div class="flex items-center gap-2">
+          <span id="level-display" class="orb text-xs font-bold" style="color:var(--c)">LV.1</span>
+          <span id="exp-text" class="mono text-[11px]" style="color:rgba(148,163,184,.7)">0/100 XP</span>
+        </div>
+      </div>
+      <div class="w-full rounded-full overflow-hidden" style="height:8px;background:rgba(15,23,42,.8);border:1px solid rgba(30,41,59,.5)">
+        <div id="exp-bar" class="xp-fill h-full rounded-full w-0 transition-all duration-700"></div>
+      </div>
+    </div>
+    <!-- Rank promotion bar (10 levels = 1 rank) -->
+    <div class="space-y-1.5">
+      <div class="flex justify-between items-center">
+        <span class="heb text-[12px] font-semibold" style="color:rgba(0,229,255,.8)">התקדמות לקידום הבא</span>
+        <div class="flex items-center gap-2">
+          <span id="rank-display" class="orb text-xs font-bold" style="color:rgba(213,0,249,.9)">RANK E-</span>
+          <span id="rank-progress-text" class="mono text-[11px]" style="color:rgba(148,163,184,.7)">LV 1/10</span>
+        </div>
+      </div>
+      <div class="w-full rounded-full overflow-hidden" style="height:8px;background:rgba(15,23,42,.8);border:1px solid rgba(30,41,59,.5)">
+        <div id="rank-bar" class="lv-fill h-full rounded-full transition-all duration-700" style="width:10%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Timer -->
+  <div class="timer-card glass-hi p-5 rounded-2xl text-center">
+    <p class="mono text-[9px] tracking-[.3em] uppercase mb-2 relative z-10 heb" style="color:rgba(100,116,139,.75)">זמן עד איפוס מערכת</p>
+    <h2 id="countdown-display" class="text-[46px] font-bold tracking-widest glow-c orb relative z-10 leading-none">00:00:00</h2>
+    <div class="mt-3 rounded-full overflow-hidden relative z-10" style="height:2px;background:rgba(30,41,59,.55)">
+      <div id="timer-bar" class="h-full rounded-full transition-all duration-1000" style="width:100%;background:linear-gradient(90deg,var(--c),#3b82f6,var(--p))"></div>
+    </div>
+  </div>
+
+  <!-- Player shortcut -->
+  <div onclick="openPlayerStats()" class="glass btn p-4 rounded-2xl flex items-center justify-between" style="cursor:pointer">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-full flex items-center justify-center" style="background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.25);color:var(--c)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+      </div>
+      <div class="text-right">
+        <p class="text-sm font-semibold text-white heb">פרופיל שחקן</p>
+        <p class="text-xs mt-0.5 heb" style="color:rgba(100,116,139,.65)">נקודות מאפיינים · דירוג</p>
+      </div>
+    </div>
+    <span class="mono text-xs" style="color:rgba(0,229,255,.42)">[ פתח ]</span>
+  </div>
+
+  <!-- Add quest console -->
+  <div class="glass rounded-2xl overflow-hidden">
+    <button onclick="toggleConsole()" id="console-btn" class="w-full text-right mono text-xs tracking-wider px-4 py-3.5 flex justify-between items-center btn" style="color:rgba(0,229,255,.65)">
+      <span id="console-icon" style="color:rgba(0,229,255,.32);font-size:18px;line-height:1">+</span>
+      <span id="console-label" class="heb">[+ פתח מנהל משימות מערכת]</span>
+    </button>
+    <div id="quest-console" class="hidden px-4 pb-4 space-y-3" style="border-top:1px solid rgba(30,41,59,.45)">
+      <input id="q-title" type="text" placeholder="שם המשימה החדשה..." class="w-full px-3 py-2.5 text-sm text-right rounded-xl mt-3 heb" style="background:rgba(10,18,40,.7);border:1px solid rgba(51,65,85,.5);color:#e2e8f0;font-size:14px;">
+      <div class="grid grid-cols-5 gap-1.5 text-center" style="font-size:11px;font-weight:700">
+        <button onclick="toggleAttr('כוח')"     id="attr-כוח"     class="attr-btn py-2 rounded-xl btn heb" style="background:rgba(10,18,40,.7);border:1px solid rgba(51,65,85,.5);color:#64748b">כוח</button>
+        <button onclick="toggleAttr('תבונה')"   id="attr-תבונה"   class="attr-btn py-2 rounded-xl btn heb" style="background:rgba(10,18,40,.7);border:1px solid rgba(51,65,85,.5);color:#64748b">תבונה</button>
+        <button onclick="toggleAttr('חיוניות')" id="attr-חיוניות" class="attr-btn py-2 rounded-xl btn heb" style="background:rgba(10,18,40,.7);border:1px solid rgba(51,65,85,.5);color:#64748b">חיוניות</button>
+        <button onclick="toggleAttr('זריזות')"  id="attr-זריזות"  class="attr-btn py-2 rounded-xl btn heb" style="background:rgba(10,18,40,.7);border:1px solid rgba(51,65,85,.5);color:#64748b">זריזות</button>
+        <button onclick="toggleAttr('סיבולת')"  id="attr-סיבולת"  class="attr-btn py-2 rounded-xl btn heb" style="background:rgba(10,18,40,.7);border:1px solid rgba(51,65,85,.5);color:#64748b">סיב'</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="setDiff(1)" id="diff-1" class="diff-btn py-2 rounded-xl btn heb" style="font-size:12px;font-weight:700;background:rgba(10,18,40,.7);border:1px solid rgba(51,65,85,.5);color:#64748b">קל (+1)</button>
+        <button onclick="setDiff(2)" id="diff-2" class="diff-btn py-2 rounded-xl btn heb" style="font-size:12px;font-weight:700;background:rgba(10,18,40,.7);border:1px solid rgba(51,65,85,.5);color:#64748b">בינוני (+2)</button>
+        <button onclick="setDiff(3)" id="diff-3" class="diff-btn py-2 rounded-xl btn heb" style="font-size:12px;font-weight:700;background:rgba(10,18,40,.7);border:1px solid rgba(51,65,85,.5);color:#64748b">קשה (+3)</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="q-emoji" type="text" placeholder="🎯" class="w-12 text-center text-lg py-2.5 rounded-xl" style="background:rgba(10,18,40,.7);border:1px solid rgba(51,65,85,.5);outline:none;color:#e2e8f0">
+        <button onclick="addQuest()" class="flex-1 py-2.5 rounded-xl btn heb" style="font-size:13px;font-weight:700;background:rgba(0,229,255,.09);border:1px solid rgba(0,229,255,.28);color:var(--c)">✦ הזרק משימה למערכת</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quest list -->
+  <div class="space-y-3">
+    <div class="flex justify-between items-center px-0.5">
+      <h3 class="mono text-[10px] tracking-[.18em] font-bold uppercase heb" style="color:rgba(168,85,247,.6)">משימות יומיות פעילות</h3>
+      <span id="q-ratio" class="mono text-xs" style="color:rgba(100,116,139,.55)">[0/0]</span>
+    </div>
+    <div id="q-list" class="space-y-2.5"></div>
+  </div>
+</div>
+
+<!-- ═══════════ ROADMAP ═══════════ -->
+<div id="page-roadmap" class="hidden page-anim pb-6">
+  <div class="text-center space-y-1 mb-8 pt-2">
+    <p class="mono text-[9px] uppercase tracking-[.3em]" style="color:rgba(0,229,255,.45)">SYSTEM QUESTLINE</p>
+    <h1 class="text-[22px] font-bold text-white heb" style="letter-spacing:.04em">מפת ההתקדמות</h1>
+    <p class="mono text-[9px]" style="color:rgba(100,116,139,.45)">גרור לשינוי סדר</p>
+  </div>
+  <div class="relative flex flex-col py-4 mx-auto" style="min-height:620px;max-width:320px" id="rmap-container">
+    <svg class="rmap-svg" id="rmap-svg">
+      <defs>
+        <linearGradient id="rmapgrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%"   stop-color="#a855f7"/>
+          <stop offset="40%"  stop-color="#06b6d4"/>
+          <stop offset="100%" stop-color="#10b981"/>
+        </linearGradient>
+      </defs>
+      <line x1="50%" y1="0" x2="50%" y2="100%" class="rmap-bg-line"/>
+      <line id="rmap-fill-line" x1="50%" y1="0" x2="50%" y2="100%" class="rmap-fill-line"/>
+    </svg>
+  </div>
+</div>
+
+<!-- ═══════════ ANALYTICS ═══════════ -->
+<div id="page-analytics" class="hidden space-y-4 page-anim">
+  <div class="pb-3" style="border-bottom:1px solid rgba(30,41,59,.45)">
+    <p class="mono text-[9px] tracking-[.25em] uppercase mb-1" style="color:rgba(168,85,247,.4)">DATA STREAM</p>
+    <h1 class="text-xl font-bold text-white heb">ביצועים ומדדים</h1>
+  </div>
+
+  <!-- Weight -->
+  <div class="glass p-4 rounded-2xl space-y-3">
+    <h3 class="mono text-[10px] font-bold tracking-widest uppercase" style="color:rgba(0,229,255,.6)">⚖ עדכון משקל יומי</h3>
+    <div class="flex gap-3">
+      <input type="number" step="0.1" id="w-input" placeholder="0.0" class="mono text-sm text-center py-2.5 rounded-xl" style="flex:2;background:rgba(10,18,40,.7);border:1px solid rgba(51,65,85,.5);color:#e2e8f0">
+      <button onclick="logWeight()" class="btn rounded-xl heb font-semibold py-2" style="flex:1;font-size:13px;background:rgba(0,229,255,.09);border:1px solid rgba(0,229,255,.28);color:var(--c)">עדכן</button>
+    </div>
+    <div class="grid grid-cols-3 gap-2 pt-2 text-center" style="border-top:1px solid rgba(30,41,59,.35);font-size:11px">
+      <div class="p-2.5 rounded-xl" style="background:rgba(10,18,40,.6);border:1px solid rgba(30,41,59,.4)"><p class="heb font-semibold mb-1" style="color:#475569">שיא</p><p id="w-max" class="mono font-bold text-white">--</p></div>
+      <div class="p-2.5 rounded-xl" style="background:rgba(10,18,40,.6);border:1px solid rgba(30,41,59,.4)"><p class="heb font-semibold mb-1" style="color:#475569">שפל</p><p id="w-min" class="mono font-bold text-white">--</p></div>
+      <div class="p-2.5 rounded-xl" style="background:rgba(10,18,40,.6);border:1px solid rgba(30,41,59,.4)"><p class="heb font-semibold mb-1" style="color:#475569">שינוי</p><p id="w-delta" class="mono font-bold" style="color:#64748b">--</p></div>
+    </div>
+  </div>
+
+  <!-- Weight chart -->
+  <div class="glass p-4 rounded-2xl space-y-2">
+    <h3 class="mono text-[10px] font-bold tracking-widest uppercase" style="color:rgba(0,229,255,.6)">📈 גרף משקל</h3>
+    <div style="height:176px;position:relative"><canvas id="cvs-weight"></canvas></div>
+  </div>
+
+  <!-- Radar -->
+  <div class="glass p-4 rounded-2xl space-y-2">
+    <h3 class="mono text-[10px] font-bold tracking-widest uppercase" style="color:rgba(168,85,247,.6)">⬡ מאפייני שחקן</h3>
+    <div style="height:210px;position:relative"><canvas id="cvs-radar"></canvas></div>
+  </div>
+
+  <!-- Heatmap -->
+  <div class="glass p-4 rounded-2xl space-y-3">
+    <div class="flex justify-between items-center">
+      <h3 class="mono text-[10px] font-bold tracking-widest uppercase" style="color:rgba(148,163,184,.55)">📅 מטריצת עקביות</h3>
+      <div class="flex gap-0.5 p-0.5 rounded-xl mono text-[10px]" style="background:rgba(10,18,40,.75);border:1px solid rgba(30,41,59,.5)">
+        <button onclick="setHmRange(1)" id="hm-btn-1" class="px-2 py-1 rounded-lg font-bold btn heb" style="background:rgba(30,41,59,.85);color:var(--c)">חודש</button>
+        <button onclick="setHmRange(3)" id="hm-btn-3" class="px-2 py-1 rounded-lg btn heb" style="color:#64748b">3 חודשים</button>
+        <button onclick="setHmRange(6)" id="hm-btn-6" class="px-2 py-1 rounded-lg btn heb" style="color:#64748b">חצי שנה</button>
+      </div>
+    </div>
+    <div class="flex gap-3 justify-end mono text-[9px] font-bold" style="color:#475569">
+      <span class="flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm" style="background:#10b981"></i>100%</span>
+      <span class="flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm" style="background:#f59e0b"></i>חלקי</span>
+      <span class="flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm" style="background:#f43f5e"></i>פספוס</span>
+      <span class="flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm" style="background:rgba(12,20,40,.8);border:1px solid rgba(30,41,59,.5)"></i>ריק</span>
+    </div>
+    <div id="hm-container" class="space-y-4" style="max-height:450px;overflow-y:auto"></div>
+  </div>
+</div>
+
+<!-- ═══════════ MODALS ═══════════ -->
+
+<!-- Heatmap Day Detail (with pie chart) -->
+<div id="hm-detail-overlay" class="hidden fixed inset-0 z-50 mo p-5 flex flex-col justify-center items-center">
+  <div id="hm-detail-box" class="w-full max-w-sm glass-hi p-5 rounded-2xl opacity-0 scale-90 transition-all duration-300 ease-out" style="max-height:90vh;overflow-y:auto">
+    <div class="flex justify-between items-start pb-3 mb-4" style="border-bottom:1px solid rgba(0,229,255,.14)">
+      <div>
+        <p class="mono text-[9px] tracking-widest uppercase" style="color:rgba(0,229,255,.5)">לוג מערכת</p>
+        <h2 id="hm-detail-date" class="text-base font-bold text-white mt-0.5 heb">--/--/----</h2>
+      </div>
+      <span id="hm-detail-badge" class="px-2.5 py-1 mono text-[10px] font-bold rounded-lg mt-0.5">---</span>
+    </div>
+    <!-- Pie chart -->
+    <div id="hm-pie-zone" class="hidden mb-4">
+      <div class="flex justify-center" style="height:160px;position:relative">
+        <canvas id="cvs-pie" style="max-width:160px"></canvas>
+      </div>
+      <div id="hm-pie-legend" class="flex justify-center gap-4 mt-2 mono text-[10px]" style="color:#64748b"></div>
+    </div>
+    <!-- Lists -->
+    <div class="space-y-3 text-right">
+      <div id="hm-done-zone" class="space-y-2">
+        <h4 class="mono text-[11px] font-bold heb" style="color:#34d399">✓ הושלמו:</h4>
+        <ul id="hm-done-list" class="text-xs space-y-1.5 p-3 rounded-xl heb" style="color:#cbd5e1;background:rgba(5,46,22,.2);border:1px solid rgba(16,185,129,.2);line-height:1.6;font-size:13px"></ul>
+      </div>
+      <div id="hm-miss-zone" class="space-y-2">
+        <h4 class="mono text-[11px] font-bold heb" style="color:rgba(248,113,113,.75)">✕ לא בוצעו:</h4>
+        <ul id="hm-miss-list" class="text-xs space-y-1.5 p-3 rounded-xl heb" style="color:#94a3b8;background:rgba(50,8,8,.2);border:1px solid rgba(244,63,94,.2);line-height:1.6;font-size:13px"></ul>
+      </div>
+    </div>
+    <button onclick="closeModal('hm-detail-overlay','hm-detail-box')" class="w-full mt-4 py-2.5 rounded-xl btn mono heb font-semibold" style="font-size:13px;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.22);color:var(--c)">[ סגור ]</button>
+  </div>
+</div>
+
+<!-- Player stats -->
+<div id="stats-overlay" class="hidden fixed inset-0 z-50 mo p-6 flex flex-col justify-center items-center">
+  <div id="stats-box" class="w-full max-w-sm glass-hi p-5 rounded-2xl opacity-0 scale-90 transition-all duration-300 ease-out">
+    <div class="flex justify-between items-center pb-3 mb-4" style="border-bottom:1px solid rgba(0,229,255,.14)">
+      <div>
+        <p class="mono text-[9px] tracking-widest uppercase" style="color:rgba(0,229,255,.5)">PLAYER ANALYSIS</p>
+        <h2 class="text-base font-bold text-white mt-0.5 heb">פרופיל מאפיינים</h2>
+      </div>
+      <span class="mono text-[10px] font-bold px-2.5 py-1 rounded-lg" style="background:rgba(0,229,255,.1);color:var(--c);border:1px solid rgba(0,229,255,.22)">LIVE</span>
+    </div>
+    <div id="stats-list" class="space-y-2.5"></div>
+    <button onclick="closeModal('stats-overlay','stats-box')" class="w-full mt-4 py-2.5 rounded-xl btn mono heb font-semibold" style="font-size:13px;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.22);color:var(--c)">[ סגור ]</button>
+  </div>
+</div>
+
+<!-- Exam -->
+<div id="exam-overlay" class="hidden fixed inset-0 z-50 p-6 flex flex-col justify-center items-center" style="background:rgba(9,2,20,.96);backdrop-filter:blur(22px)">
+  <div id="exam-box" class="w-full max-w-sm glass opacity-0 scale-90 transition-all duration-300 ease-out bglow-p p-6 rounded-2xl text-center">
+    <div class="w-14 h-14 mx-auto rounded-full flex items-center justify-center mb-3 bglow-p" style="background:rgba(88,28,135,.15)"><span class="text-2xl glow-p">⚡</span></div>
+    <h1 class="text-xl font-bold orb glow-p">מבחן קידום</h1>
+    <h2 id="exam-rank" class="text-sm font-semibold mt-1 mb-4 heb" style="color:#94a3b8">RANK D</h2>
+    <div class="p-4 rounded-xl text-right mb-4" style="background:rgba(10,18,40,.6);border:1px solid rgba(30,41,59,.4)"><p id="exam-desc" class="text-sm font-semibold heb" style="color:var(--c)">60 שכיבות סמיכה</p></div>
+    <div id="exam-clock" class="text-3xl font-bold orb tracking-widest animate-pulse mb-4" style="color:#d8b4fe">90ש'</div>
+    <div class="grid grid-cols-2 gap-3">
+      <button onclick="failExam()" class="py-2.5 rounded-xl btn heb font-semibold" style="font-size:13px;background:rgba(10,18,40,.6);border:1px solid rgba(127,29,29,.4);color:#f87171">נכשלתי</button>
+      <button onclick="passExam()" class="py-2.5 rounded-xl btn heb font-semibold" style="font-size:13px;background:rgba(88,28,135,.6);color:#fff">השלמתי!</button>
+    </div>
+  </div>
+</div>
+
+<!-- Penalty -->
+<div id="penalty-overlay" class="hidden fixed inset-0 z-50 p-6 flex flex-col justify-center items-center anim-emergency">
+  <div id="penalty-box" class="w-full max-w-sm bglow-r p-6 rounded-2xl text-center opacity-0 scale-90 transition-all duration-300 ease-out" style="background:#180407">
+    <div class="w-14 h-14 mx-auto rounded-full bglow-r flex items-center justify-center mb-3" style="background:rgba(127,0,0,.15)"><span class="text-2xl font-bold" style="color:var(--r);text-shadow:0 0 18px rgba(255,23,68,.9)">!</span></div>
+    <h1 class="text-xl font-bold orb mb-1" style="color:var(--r);text-shadow:0 0 18px rgba(255,23,68,.8)">אזור עונש</h1>
+    <p class="mono text-[11px] mb-4" style="color:rgba(239,68,68,.5)">Penalty Quest Active</p>
+    <div class="space-y-2 text-right mono text-sm mb-4" style="color:#cbd5e1">
+      <div class="flex justify-between pb-2" dir="ltr" style="border-bottom:1px solid rgba(127,0,0,.3)"><span id="pen-1" style="color:var(--r)" class="font-bold">[0/100]</span><span class="heb font-semibold text-xs">שכיבות סמיכה</span></div>
+      <div class="flex justify-between pb-2" dir="ltr" style="border-bottom:1px solid rgba(127,0,0,.3)"><span id="pen-2" style="color:var(--r)" class="font-bold">[0/100]</span><span class="heb font-semibold text-xs">כפיפות בטן</span></div>
+    </div>
+    <button onclick="startPenalty()" class="w-full py-3 rounded-xl btn heb font-bold tracking-wide" style="font-size:13px;background:var(--r);color:#fff">ביצוע אימון עונש</button>
+  </div>
+</div>
+</main>
+
+<!-- NAV -->
+<nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto flex justify-around py-3 z-30" style="background:rgba(2,6,23,.97);backdrop-filter:blur(24px);border-top:1px solid rgba(30,41,59,.5)">
+  <button onclick="goPage('dashboard')" id="nav-dashboard" class="flex flex-col items-center gap-1 font-bold text-[11px] btn nav-on px-5 heb" style="letter-spacing:.04em">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    Missions
+  </button>
+  <button onclick="goPage('roadmap')" id="nav-roadmap" class="flex flex-col items-center gap-1 font-bold text-[11px] btn px-5 heb" style="color:#475569;letter-spacing:.04em">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+    Roadmap
+  </button>
+  <button onclick="goPage('analytics')" id="nav-analytics" class="flex flex-col items-center gap-1 font-bold text-[11px] btn px-5 heb" style="color:#475569;letter-spacing:.04em">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+    Stats
+  </button>
+</nav>
+
+<script>
+/* ═══ CONSTANTS ═══ */
+const ATTRS  = ['כוח','תבונה','חיוניות','זריזות','סיבולת'];
+const RANKS  = ["E-","E","E+","D-","D","D+","C-","C","C+","B-","B","B+","A-","A","A+","S","SS","SSS","Z"];
+const MONTHS = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+const KEY    = 'slv19';
+// PRODUCTION: remove the CYCLE line and use midnight logic in doReset()
+const CYCLE  = 24 * 60 * 60 * 1000; // real daily cycle — midnight reset
+
+/* ═══ STATE ═══ */
+let S = {
+  quests:[
+    {id:101,title:"8 שעות שינה",          emoji:"💤",attrs:["חיוניות"],status:"pending",diff:1},
+    {id:102,title:"לסדר את החדר",          emoji:"🧹",attrs:["חיוניות"],status:"pending",diff:1},
+    {id:103,title:"מדיטציה ומודעות",       emoji:"🧘",attrs:["תבונה"],  status:"pending",diff:2},
+    {id:104,title:"לקרוא עמוד אחד לפחות", emoji:"📖",attrs:["תבונה"],  status:"pending",diff:1},
+    {id:105,title:"עבודות בית ספר",        emoji:"📝",attrs:["תבונה"],  status:"pending",diff:2},
+    {id:106,title:"קורס פייתון ופיתוח",   emoji:"🐍",attrs:["תבונה"],  status:"pending",diff:3},
+    {id:107,title:"להתאמן פיזית",          emoji:"⚔️",attrs:["כוח"],    status:"pending",diff:3},
+    {id:108,title:"שגרת היגיינה וטיפוח",  emoji:"🧼",attrs:["חיוניות"],status:"pending",diff:1}
+  ],
+  order:[101,102,103,104,105,106,107,108],
+  exp:0,      // XP within current level (0-99)
+  level:1,    // current level (1-based)
+  rankIdx:0,  // index into RANKS[] — advances every 10 levels
+  weights:[],
+  logs:{},
+  nextReset:0,
+  attrs:{"כוח":0,"תבונה":0,"חיוניות":0,"זריזות":0,"סיבולת":0}
+};
+
+let selAttrs=[], selDiff=1;
+let chartRadar=null, chartWeight=null, chartPie=null;
+let hmRange=1;
+let resetFired=false;
+
+/* ═══ HELPERS ═══ */
+function el(id){return document.getElementById(id);}
+function p2(n){return String(n).padStart(2,'0');}
+function dateKey(d=new Date()){return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;}
+
+/* ═══ INIT ═══ */
+window.onload=()=>{ load(); initSortable(); renderAll(); startClock(); setDiff(1); };
+
+/* ═══ SAVE / LOAD ═══ */
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
+function load(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(raw){
+      const p=JSON.parse(raw);
+      S=Object.assign(S,p);
+      ATTRS.forEach(a=>{ if(S.attrs[a]===undefined) S.attrs[a]=0; });
+      // Migrate old rank system: if no level field, init from exp+rankIdx
+      if(S.level===undefined) S.level=1;
+    }
+  }catch(e){}
+  const now=Date.now();
+  if(!S.nextReset || S.nextReset<now){
+    S.quests.forEach(q=>q.status='pending');
+    S.nextReset=getNextMidnight();
+    save();
+  }
+  const tk=dateKey();
+  if(!S.logs[tk]){ S.logs[tk]={completed:[],total:S.quests.length}; save(); }
+}
+
+function getNextMidnight(){
+  const n=new Date();
+  return new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,0).getTime();
+}
+
+/* ═══ CLOCK ═══ */
+function startClock(){
+  setInterval(()=>{
+    const diff=S.nextReset-Date.now();
+    if(diff<=0){
+      el('countdown-display').innerText='00:00:00';
+      el('timer-bar').style.width='0%';
+      if(!resetFired){ resetFired=true; doReset(); }
+      return;
+    }
+    resetFired=false;
+    const total=S.nextReset-(S.nextReset-CYCLE);
+    const h=Math.floor(diff/3600000),m=Math.floor((diff%3600000)/60000),s=Math.floor((diff%60000)/1000);
+    el('countdown-display').innerText=`${p2(h)}:${p2(m)}:${p2(s)}`;
+    el('timer-bar').style.width=`${Math.min(100,Math.max(0,(diff/CYCLE)*100))}%`;
+  },1000);
+}
+function doReset(){
+  S.quests.forEach(q=>q.status='pending');
+  S.nextReset=getNextMidnight();
+  const tk=dateKey();
+  if(!S.logs[tk]||S.logs[tk].completed.length===0) S.logs[tk]={completed:[],total:S.quests.length};
+  save(); renderAll(); resetFired=false;
+  if(!el('page-analytics').classList.contains('hidden')) renderAnalytics();
+  toast('🌙 יום חדש! המשימות אופסו.');
+}
+
+/* ═══ TOAST ═══ */
+function toast(msg,ms=3800){
+  let t=el('sys-toast');
+  if(!t){
+    t=document.createElement('div'); t.id='sys-toast';
+    Object.assign(t.style,{position:'fixed',bottom:'82px',left:'50%',transform:'translateX(-50%) translateY(14px)',background:'rgba(4,12,32,.97)',border:'1px solid rgba(0,229,255,.5)',color:'#00E5FF',fontFamily:'Share Tech Mono,monospace',fontSize:'13px',padding:'10px 22px',borderRadius:'14px',zIndex:'9999',boxShadow:'0 0 22px rgba(0,229,255,.18)',opacity:'0',transition:'all .38s cubic-bezier(.34,1.56,.64,1)',whiteSpace:'nowrap',maxWidth:'90vw',textAlign:'center',pointerEvents:'none'});
+    document.body.appendChild(t);
+  }
+  t.innerText=msg;
+  requestAnimationFrame(()=>{ t.style.opacity='1'; t.style.transform='translateX(-50%) translateY(0)'; });
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(-50%) translateY(14px)'; },ms);
+}
+
+/* ═══ RENDER ALL ═══ */
+function renderAll(){ renderDash(); renderRoadmap(); updateHdr(); }
+
+/* ═══ HEADER — dual progress system ═══ */
+function updateHdr(){
+  // Level display
+  el('level-display').innerText=`LV.${S.level}`;
+  el('exp-text').innerText=`${S.exp}/100 XP`;
+  el('exp-bar').style.width=`${S.exp}%`;
+
+  // Rank display — rank changes every 10 levels
+  const ri=S.rankIdx;
+  el('rank-display').innerText=`RANK ${RANKS[ri]}`;
+  el('player-rank-display').innerText=RANKS[ri];
+
+  // levels within current rank block (10 per rank)
+  const levelInRank=((S.level-1) % 10)+1;
+  el('rank-progress-text').innerText=`LV ${levelInRank}/10`;
+  el('rank-bar').style.width=`${(levelInRank/10)*100}%`;
+}
+
+function addXP(n){
+  S.exp+=n;
+  while(S.exp>=100){
+    S.exp-=100;
+    S.level++;
+    // Every 10 levels = rank up
+    if((S.level-1)%10===0 && S.rankIdx<RANKS.length-1){
+      S.rankIdx++;
+      toast(`⚔️ קידום דירוג! RANK ${RANKS[S.rankIdx]}`);
+    } else {
+      toast(`✨ לבל ${S.level}! המשך כך!`);
+    }
+  }
+}
+
+/* ═══ ATTRS / DIFFICULTY ═══ */
+function toggleAttr(a){
+  const b=el(`attr-${a}`);
+  if(selAttrs.includes(a)){
+    selAttrs=selAttrs.filter(x=>x!==a);
+    Object.assign(b.style,{background:'rgba(10,18,40,.7)',borderColor:'rgba(51,65,85,.5)',color:'#64748b'});
+  } else {
+    selAttrs.push(a);
+    Object.assign(b.style,{background:'rgba(8,47,73,.75)',borderColor:'rgba(0,229,255,.55)',color:'var(--c)'});
+  }
+}
+function setDiff(l){
+  selDiff=l;
+  [1,2,3].forEach(n=>{
+    const b=el(`diff-${n}`);
+    if(n===l) Object.assign(b.style,{background:'rgba(8,47,73,.75)',borderColor:'rgba(0,229,255,.55)',color:'var(--c)'});
+    else Object.assign(b.style,{background:'rgba(10,18,40,.7)',borderColor:'rgba(51,65,85,.5)',color:'#64748b'});
+  });
+}
+
+/* ═══ QUEST MANAGEMENT ═══ */
+function addQuest(){
+  const titleEl=el('q-title'), title=titleEl.value.trim(), emoji=el('q-emoji').value.trim()||'📌';
+  if(!title){titleEl.focus();return;}
+  if(!selAttrs.length) selAttrs=['חיוניות'];
+  const id=Date.now();
+  S.quests.push({id,title,emoji,attrs:[...selAttrs],status:'pending',diff:selDiff});
+  S.order.push(id);
+  const tk=dateKey(); if(S.logs[tk]) S.logs[tk].total=S.quests.length;
+  titleEl.value=''; el('q-emoji').value=''; selAttrs=[];
+  ATTRS.forEach(a=>{ const b=el(`attr-${a}`); Object.assign(b.style,{background:'rgba(10,18,40,.7)',borderColor:'rgba(51,65,85,.5)',color:'#64748b'}); });
+  setDiff(1); save(); renderAll(); toggleConsole();
+  toast(`✦ נוסף: ${emoji} ${title}`);
+}
+function removeQuest(id){
+  S.quests=S.quests.filter(q=>q.id!==id); S.order=S.order.filter(r=>r!==id);
+  const tk=dateKey();
+  if(S.logs[tk]){ S.logs[tk].completed=S.logs[tk].completed.filter(i=>i!==id); S.logs[tk].total=S.quests.length; }
+  save(); renderAll();
+}
+function setStatus(id,ns){
+  const q=S.quests.find(x=>x.id===id); if(!q) return;
+  const os=q.status, tk=dateKey();
+  if(!S.logs[tk]) S.logs[tk]={completed:[],total:S.quests.length};
+  if(os==='completed' && ns!=='completed'){
+    S.exp=Math.max(0,S.exp-q.diff);
+    q.attrs.forEach(a=>{ if(S.attrs[a]!==undefined) S.attrs[a]=Math.max(0,S.attrs[a]-q.diff); });
+    S.logs[tk].completed=S.logs[tk].completed.filter(i=>i!==id);
+  }
+  if(ns==='completed' && os!=='completed'){
+    addXP(q.diff);
+    q.attrs.forEach(a=>{ if(S.attrs[a]!==undefined) S.attrs[a]+=q.diff; });
+    if(!S.logs[tk].completed.includes(id)) S.logs[tk].completed.push(id);
+  }
+  q.status=ns; save(); renderAll();
+}
+
+/* ═══ DASHBOARD ═══ */
+function renderDash(){
+  const list=el('q-list'); list.innerHTML='';
+  if(!S.quests.length){
+    list.innerHTML='<div class="text-center py-8 rounded-2xl heb" style="font-size:13px;color:#334155;border:1px dashed rgba(30,41,59,.5)">אין משימות. הוסף משימה חדשה למעלה.</div>';
+    el('completion-badge').innerText='0% הושלם'; el('q-ratio').innerText='[0/0]'; return;
+  }
+  let done=0,active=0;
+  const DC=['','#34d399','#fbbf24','#f87171'];
+  const DL=['','קל','בינוני','קשה'];
+  S.quests.forEach((q,i)=>{
+    if(q.status!=='skipped') active++;
+    if(q.status==='completed') done++;
+    const isDone=q.status==='completed', isSkip=q.status==='skipped';
+    const tile=document.createElement('div');
+    tile.className=`q-tile glass rounded-2xl p-3.5 flex justify-between items-center ${isDone?'q-done':isSkip?'q-skip':'q-pending'}`;
+    if(isDone) Object.assign(tile.style,{borderColor:'rgba(16,185,129,.25)',background:'rgba(5,46,22,.12)'});
+    if(isSkip) tile.style.opacity='.32';
+    tile.innerHTML=`
+      <div class="flex items-center gap-3 flex-1 min-w-0">
+        <button onclick="removeQuest(${q.id})" class="btn shrink-0 w-5 h-5 flex items-center justify-center rounded" style="color:#2d3f5c">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </button>
+        <div class="text-right flex-1 min-w-0">
+          <p class="font-semibold truncate heb ${isDone?'line-through':''}" style="font-size:14px;color:${isDone?'#475569':'#f1f5f9'};line-height:1.4">${q.emoji} ${q.title}</p>
+          <div class="flex gap-2 justify-end mt-0.5">
+            <span class="mono" style="font-size:10px;color:#2d3f5c">${q.attrs.join('·')}</span>
+            <span class="mono font-bold" style="font-size:10px;color:${DC[q.diff]}">${DL[q.diff]}</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0 mr-2">
+        ${!isDone&&!isSkip?`
+          <button onclick="setStatus(${q.id},'skipped')" class="mono btn px-2 py-1 rounded-xl heb" style="font-size:12px;color:#475569;border:1px solid rgba(30,41,59,.5)">דלג</button>
+          <button onclick="setStatus(${q.id},'completed')" class="mono btn px-2.5 py-1 rounded-xl font-bold" style="font-size:12px;color:var(--c);border:1px solid rgba(0,229,255,.3);background:rgba(0,229,255,.07)">✓</button>
+        `:`<button onclick="setStatus(${q.id},'pending')" class="mono btn px-2 py-1 rounded-xl heb" style="font-size:12px;color:#475569;border:1px solid rgba(30,41,59,.5)">⟲</button>`}
+      </div>`;
+    list.appendChild(tile);
+  });
+  const pct=active?Math.round((done/active)*100):0;
+  el('completion-badge').innerText=`${pct}% הושלם`;
+  el('q-ratio').innerText=`[${done}/${active}]`;
+}
+
+/* ═══ ROADMAP ═══ */
+let sortable;
+function initSortable(){
+  const c=el('rmap-container');
+  sortable=Sortable.create(c,{animation:150,ghostClass:'rmap-ghost',dragClass:'rmap-drag',handle:'.drag-h',filter:'svg',onEnd:()=>{
+    const o=Array.from(c.children).filter(x=>x.tagName!=='SVG'&&x.dataset.id).map(x=>parseInt(x.dataset.id)).filter(Boolean);
+    if(o.length){S.order=o;save();renderRoadmap();}
+  }});
+}
+function renderRoadmap(){
+  const c=el('rmap-container');
+  Array.from(c.children).forEach(x=>{ if(x.tagName!=='SVG') x.remove(); });
+  if(!S.order.length) return;
+  const fp=S.order.findIndex(id=>{ const q=S.quests.find(q=>q.id===id); return q&&q.status!=='completed'; });
+  S.order.forEach((id,i)=>{
+    const q=S.quests.find(q=>q.id===id); if(!q) return;
+    const done=q.status==='completed', active=i===fp;
+    const wrap=document.createElement('div');
+    wrap.dataset.id=id; wrap.className='flex items-center z-10 relative w-full mb-5';
+    const cardStyle=done?'border-color:rgba(16,185,129,.2);opacity:.48;filter:grayscale(.32)':active?'border-color:rgba(0,229,255,.72);box-shadow:0 0 22px rgba(0,229,255,.17),inset 0 0 16px rgba(0,229,255,.06)':'';
+    const lc=active?'var(--c)':done?'rgba(16,185,129,.5)':'#2d3f5c';
+    const tc=done?'text-decoration:line-through;color:#334155':'color:#f1f5f9';
+    const nodeWrap=document.createElement('div');
+    nodeWrap.className=(active?'node-ring-wrap ':'')+'shrink-0 z-20 relative';
+    const nodeBt=document.createElement('div');
+    nodeBt.className='drag-h w-12 h-12 rounded-full flex items-center justify-center relative select-none cursor-grab '+(done?'node-done-style':active?'node-pulse':'');
+    if(done) nodeBt.style.cssText='background:#020617;border:2px solid var(--g)';
+    else if(active) nodeBt.style.cssText='background:#020617;border:2px solid var(--c)';
+    else nodeBt.style.cssText='background:#020617;border:2px solid rgba(30,41,59,.65);opacity:.3';
+    nodeBt.innerHTML=`<span style="font-size:18px;line-height:1" class="${done?'grayscale opacity-50':''}">${q.emoji}</span>`;
+    nodeWrap.appendChild(nodeBt);
+    wrap.innerHTML=`
+      <div class="flex-grow hcard p-3.5 rounded-2xl text-right mr-4" style="${cardStyle}">
+        <p class="mono tracking-[.22em] font-bold" style="font-size:9px;color:${lc}">STEP ${p2(i+1)}</p>
+        <p class="font-semibold mt-0.5 leading-snug heb" style="font-size:14px;${tc}">${q.title}</p>
+        ${active?`<p class="mono mt-1" style="font-size:9px;color:rgba(0,229,255,.48)">▶ CURRENT OBJECTIVE</p>`:''}
+        ${done?`<p class="mono mt-1" style="font-size:9px;color:rgba(16,185,129,.4)">✓ COMPLETED</p>`:''}
+      </div>
+      <div class="flex-grow"></div>`;
+    wrap.insertBefore(nodeWrap,wrap.lastElementChild);
+    c.appendChild(wrap);
+  });
+  const total=S.order.length, comp=S.order.filter(id=>{ const q=S.quests.find(q=>q.id===id); return q&&q.status==='completed'; }).length;
+  const fl=el('rmap-fill-line');
+  if(fl){ const D=4000; fl.style.strokeDashoffset=String(D-(comp/Math.max(total,1))*D); }
+}
+
+/* ═══ PLAYER STATS ═══ */
+function openPlayerStats(){
+  const sc=el('stats-list'); sc.innerHTML='';
+  ATTRS.forEach(a=>{
+    const pts=S.attrs[a]||0, pct=Math.min(100,pts);
+    const row=document.createElement('div');
+    row.className='glass p-3 rounded-2xl';
+    row.innerHTML=`
+      <div class="flex justify-between items-center mb-2">
+        <span class="font-semibold text-white heb" style="font-size:14px">${a}</span>
+        <span class="mono font-bold" style="font-size:12px;color:var(--c)">${pts} <span style="color:#334155;font-size:10px">pts</span></span>
+      </div>
+      <div class="w-full rounded-full overflow-hidden" style="height:6px;background:rgba(10,18,40,.75)">
+        <div class="h-full rounded-full transition-all duration-700" style="width:${pct}%;background:linear-gradient(90deg,var(--c),var(--p));box-shadow:0 0 6px rgba(0,229,255,.4)"></div>
+      </div>`;
+    sc.appendChild(row);
+  });
+  openModal('stats-overlay','stats-box');
+}
+
+/* ═══ CONSOLE TOGGLE ═══ */
+function toggleConsole(){
+  const c=el('quest-console'),ico=el('console-icon'),lbl=el('console-label');
+  if(c.classList.contains('hidden')){ c.classList.remove('hidden'); ico.innerText='\u2212'; lbl.innerText='[\u2212 סגור מנהל משימות]'; }
+  else { c.classList.add('hidden'); ico.innerText='+'; lbl.innerText='[+ פתח מנהל משימות מערכת]'; }
+}
+
+/* ═══ PAGE NAV ═══ */
+function goPage(p){
+  ['dashboard','roadmap','analytics'].forEach(n=>{
+    el(`page-${n}`).classList.add('hidden');
+    el(`nav-${n}`).classList.remove('nav-on');
+    el(`nav-${n}`).style.color='#475569';
+  });
+  const pg=el(`page-${p}`);
+  pg.classList.remove('hidden'); pg.classList.remove('page-anim');
+  void pg.offsetWidth; pg.classList.add('page-anim');
+  el(`nav-${p}`).classList.add('nav-on'); el(`nav-${p}`).style.color='';
+  if(p==='analytics') setTimeout(renderAnalytics,50);
+  if(p==='roadmap')   setTimeout(renderRoadmap,50);
+}
+
+/* ═══ MODAL OPEN/CLOSE ═══ */
+function openModal(oid,bid){
+  el(oid).classList.remove('hidden');
+  setTimeout(()=>{ const b=el(bid); b.classList.remove('opacity-0','scale-90'); b.classList.add('opacity-100','scale-100'); },10);
+}
+function closeModal(oid,bid){
+  const b=el(bid); b.classList.remove('opacity-100','scale-100'); b.classList.add('opacity-0','scale-90');
+  setTimeout(()=>el(oid).classList.add('hidden'),280);
+}
+
+/* ═══ ANALYTICS ═══ */
+function renderAnalytics(){ updateWeightStats(); renderHeatmap(); renderCharts(); }
+
+function logWeight(){
+  const inp=el('w-input'), val=parseFloat(inp.value);
+  if(!val||val<=0||val>600) return;
+  const n=new Date();
+  S.weights.push({date:`${p2(n.getDate())}/${p2(n.getMonth()+1)}`,value:val});
+  if(S.weights.length>14) S.weights.shift();
+  inp.value=''; save(); updateWeightStats(); renderCharts();
+  toast(`⚖ משקל: ${val} ק"ג נרשם`);
+}
+function updateWeightStats(){
+  const h=S.weights;
+  if(!h.length){ [el('w-max'),el('w-min'),el('w-delta')].forEach(e=>e.innerText='--'); return; }
+  const vs=h.map(w=>w.value);
+  el('w-max').innerText=`${Math.max(...vs)} ק"ג`;
+  el('w-min').innerText=`${Math.min(...vs)} ק"ג`;
+  const dEl=el('w-delta');
+  if(h.length>=2){
+    const d=(vs[vs.length-1]-vs[vs.length-2]).toFixed(1);
+    if(+d>0){dEl.innerText=`+${d} ק"ג 🔺`;dEl.style.color='#f87171';}
+    else if(+d<0){dEl.innerText=`${d} ק"ג 🔻`;dEl.style.color='#34d399';}
+    else{dEl.innerText='0.0 ק"ג';dEl.style.color='#64748b';}
+  } else { dEl.innerText='--'; dEl.style.color='#64748b'; }
+}
+
+function setHmRange(m){
+  hmRange=m;
+  [1,3,6].forEach(n=>{
+    const b=el(`hm-btn-${n}`); if(!b) return;
+    if(n===m){ b.style.background='rgba(30,41,59,.85)'; b.style.color='var(--c)'; b.style.fontWeight='700'; }
+    else { b.style.background=''; b.style.color='#64748b'; b.style.fontWeight=''; }
+  });
+  renderHeatmap();
+}
+
+/* ═══ HEATMAP ═══ */
+function renderHeatmap(){
+  const c=el('hm-container'); if(!c) return;
+  c.innerHTML='';
+  const now=new Date(), todayKey=dateKey(now);
+  for(let mo=0;mo<hmRange;mo++){
+    const td=new Date(now.getFullYear(),now.getMonth()-mo,1);
+    const ty=td.getFullYear(), tm=td.getMonth();
+    const dim=new Date(ty,tm+1,0).getDate();
+    let mDone=0,mTotal=0;
+    for(let d=1;d<=dim;d++){
+      const dk=`${ty}-${p2(tm+1)}-${p2(d)}`, lg=S.logs[dk];
+      if(lg){ mDone+=lg.completed.length; mTotal+=Math.max(1,lg.total||1); }
+    }
+    const mPct=mTotal?Math.round((mDone/mTotal)*100):0;
+    const bs=mPct>=80?'color:#34d399;background:rgba(5,46,22,.3);border-color:rgba(16,185,129,.25)':mPct>=40?'color:#fbbf24;background:rgba(50,30,0,.3);border-color:rgba(245,158,11,.25)':mPct>0?'color:#f87171;background:rgba(50,8,8,.3);border-color:rgba(244,63,94,.25)':'color:#334155;background:rgba(10,18,40,.5);border-color:rgba(30,41,59,.4)';
+    const block=document.createElement('div');
+    block.className='glass p-3.5 rounded-2xl space-y-2.5';
+    block.innerHTML=`<div class="flex justify-between items-center"><span class="mono font-bold" style="font-size:12px;color:#cbd5e1">${MONTHS[tm]} ${ty}</span><div class="flex items-center gap-2"><span class="mono" style="font-size:10px;color:#334155">${mDone}/${mTotal}</span><span class="mono font-bold px-2 py-0.5 rounded-lg" style="font-size:10px;border:1px solid transparent;${bs}">${mPct}%</span></div></div>`;
+    const hdr=document.createElement('div');
+    hdr.className='grid grid-cols-7 gap-1 text-center'; hdr.setAttribute('dir','ltr');
+    ['א','ב','ג','ד','ה','ו','ש'].forEach(d=>{ const dh=document.createElement('div'); dh.className='mono font-bold py-0.5'; dh.style.cssText='font-size:9px;color:#1a2a45'; dh.innerText=d; hdr.appendChild(dh); });
+    block.appendChild(hdr);
+    const grid=document.createElement('div');
+    grid.className='grid grid-cols-7 gap-1'; grid.setAttribute('dir','ltr');
+    const firstDow=new Date(ty,tm,1).getDay();
+    for(let i=0;i<firstDow;i++) grid.appendChild(document.createElement('div'));
+    for(let d=1;d<=dim;d++){
+      const dk=`${ty}-${p2(tm+1)}-${p2(d)}`, isFuture=dk>todayKey, isToday=dk===todayKey, isPast=dk<todayKey, lg=S.logs[dk];
+      let status=0;
+      if(lg){ const total=Math.max(1,lg.total||1),score=(lg.completed.length/total)*100; if(score>=100) status=1; else if(score>0) status=2; else if(isPast) status=3; }
+      const cell=document.createElement('div');
+      cell.className=`hm-cell aspect-square w-full rounded-lg border mono flex items-center justify-center ${isFuture?'hm-future':status===1?'hm-full':status===2?'hm-partial':status===3?'hm-zero':'hm-empty'} ${isToday?'hm-today':''}`;
+      cell.style.cssText='font-size:9px;font-weight:700';
+      cell.innerText=d;
+      if(!isFuture){
+        const doneIds=lg?lg.completed:[];
+        const doneNames=doneIds.map(id=>{ const q=S.quests.find(q=>q.id===id); return q?`${q.emoji} ${q.title}`:'(נמחקה)'; });
+        const missingNames=isToday ? S.quests.filter(q=>q.status!=='completed'&&q.status!=='skipped').map(q=>`${q.emoji} ${q.title}`) : S.quests.filter(q=>!doneIds.includes(q.id)).map(q=>`${q.emoji} ${q.title}`);
+        cell.onclick=()=>openHmDetail(dk,isToday,{status,done:doneNames,missing:lg?missingNames:[],doneCount:doneIds.length,totalCount:Math.max(1,lg?lg.total||1:1)});
+      }
+      grid.appendChild(cell);
+    }
+    block.appendChild(grid); c.appendChild(block);
+  }
+}
+
+/* ═══ HEATMAP DETAIL with PIE CHART ═══ */
+function openHmDetail(dk,isToday,info){
+  const [y,m,d]=dk.split('-');
+  el('hm-detail-date').innerText=`${parseInt(d)}/${parseInt(m)}/${y}${isToday?' (היום)':''}`;
+  const badge=el('hm-detail-badge'), doneZ=el('hm-done-zone'), missZ=el('hm-miss-zone'), doneL=el('hm-done-list'), missL=el('hm-miss-list'), pieZ=el('hm-pie-zone'), pieLeg=el('hm-pie-legend');
+  doneL.innerHTML=''; missL.innerHTML=''; pieLeg.innerHTML='';
+  if(chartPie){chartPie.destroy();chartPie=null;}
+
+  if(info.status===0){
+    badge.innerText='אין נתונים'; badge.style.cssText='background:rgba(10,18,40,.5);color:#475569;border:1px solid rgba(30,41,59,.4);padding:4px 10px;border-radius:8px;font-size:10px;font-weight:700';
+    doneZ.classList.add('hidden'); missZ.classList.add('hidden'); pieZ.classList.add('hidden');
+  } else {
+    doneZ.classList.remove('hidden'); missZ.classList.remove('hidden');
+    const bS={1:'background:rgba(5,46,22,.28);color:#34d399;border:1px solid rgba(16,185,129,.32)',2:'background:rgba(50,30,0,.28);color:#fbbf24;border:1px solid rgba(245,158,11,.32)',3:'background:rgba(50,8,8,.28);color:#f87171;border:1px solid rgba(244,63,94,.32)'};
+    const bL={1:'💯 מושלם!',2:'⚡ חלקי',3:'💀 פספוס'};
+    badge.innerText=bL[info.status]||'---';
+    badge.style.cssText=(bS[info.status]||'')+'padding:4px 10px;border-radius:8px;font-size:10px;font-weight:700';
+
+    // PIE CHART — show if there's at least one completed
+    if(info.doneCount>0){
+      pieZ.classList.remove('hidden');
+      const missCnt=Math.max(0,info.totalCount-info.doneCount);
+      const skipCnt=S.quests.filter(q=>q.status==='skipped').length;
+      const pieCnv=el('cvs-pie');
+      chartPie=new Chart(pieCnv.getContext('2d'),{
+        type:'doughnut',
+        data:{
+          labels:['הושלמו','לא בוצעו'],
+          datasets:[{
+            data:[info.doneCount,Math.max(0,missCnt-skipCnt)+(skipCnt>0?0:0)],
+            backgroundColor:['rgba(16,185,129,.85)','rgba(244,63,94,.75)'],
+            borderColor:['#10b981','#f43f5e'],
+            borderWidth:2,
+            hoverOffset:6
+          }]
+        },
+        options:{
+          responsive:true,maintainAspectRatio:false,cutout:'68%',
+          plugins:{
+            legend:{display:false},
+            tooltip:{
+              callbacks:{
+                label:ctx=>`${ctx.label}: ${ctx.parsed}`,
+              },
+              backgroundColor:'rgba(4,12,32,.95)',
+              titleColor:'#00E5FF',bodyColor:'#cbd5e1',
+              borderColor:'rgba(0,229,255,.3)',borderWidth:1
+            }
+          }
+        }
+      });
+      // custom legend
+      pieLeg.innerHTML=`<span class="flex items-center gap-1" style="color:#34d399"><i class="inline-block w-2 h-2 rounded-full" style="background:#10b981"></i>הושלמו: ${info.doneCount}</span><span class="flex items-center gap-1" style="color:#f87171"><i class="inline-block w-2 h-2 rounded-full" style="background:#f43f5e"></i>לא בוצעו: ${Math.max(0,info.totalCount-info.doneCount)}</span>`;
+    } else {
+      pieZ.classList.add('hidden');
+    }
+
+    if(info.done.length) info.done.forEach(t=>doneL.innerHTML+=`<li class="flex items-center gap-2"><span style="color:#34d399;flex-shrink:0">✓</span><span>${t}</span></li>`);
+    else doneL.innerHTML='<li style="color:#334155;font-style:italic">אין משימות מתועדות</li>';
+    if(info.missing.length) info.missing.forEach(t=>missL.innerHTML+=`<li class="flex items-center gap-2"><span style="color:rgba(248,113,113,.6);flex-shrink:0">✕</span><span>${t}</span></li>`);
+    else missL.innerHTML='<li style="color:rgba(52,211,153,.6);font-style:italic">🔥 יום מושלם!</li>';
+  }
+  openModal('hm-detail-overlay','hm-detail-box');
+}
+
+/* ═══ CHARTS ═══ */
+function renderCharts(){
+  if(chartRadar){chartRadar.destroy();chartRadar=null;}
+  if(chartWeight){chartWeight.destroy();chartWeight=null;}
+  const rC=el('cvs-radar'),wC=el('cvs-weight');
+  if(!rC||!wC) return;
+  const maxPts=Math.max(20,...ATTRS.map(a=>S.attrs[a]||0));
+  chartRadar=new Chart(rC.getContext('2d'),{type:'radar',data:{labels:ATTRS,datasets:[{data:ATTRS.map(a=>S.attrs[a]||0),backgroundColor:'rgba(124,77,255,.1)',borderColor:'rgba(168,85,247,.85)',borderWidth:2,pointBackgroundColor:'#a855f7',pointBorderColor:'rgba(168,85,247,.35)',pointRadius:3,pointHoverRadius:5}]},options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:maxPts,grid:{color:'rgba(30,41,59,.5)'},angleLines:{color:'rgba(30,41,59,.5)'},ticks:{display:false},pointLabels:{color:'#475569',font:{size:11,weight:'600',family:'Heebo'}}}},plugins:{legend:{display:false}}}});
+  chartWeight=new Chart(wC.getContext('2d'),{type:'line',data:{labels:S.weights.length?S.weights.map(w=>w.date):['—'],datasets:[{data:S.weights.length?S.weights.map(w=>w.value):[0],borderColor:'#00E5FF',borderWidth:2.5,tension:.35,fill:true,backgroundColor:'rgba(0,229,255,.04)',pointBackgroundColor:'#00E5FF',pointBorderColor:'rgba(0,229,255,.2)',pointRadius:4,pointHoverRadius:7}]},options:{responsive:true,maintainAspectRatio:false,scales:{x:{grid:{color:'rgba(15,23,42,.6)'},ticks:{color:'#334155',font:{size:10}}},y:{grid:{color:'rgba(30,41,59,.4)'},ticks:{color:'#334155',font:{size:10}}}},plugins:{legend:{display:false}}}});
+}
+
+/* ═══ STUBS ═══ */
+function triggerExam(){}
+function failExam(){}
+function passExam(){}
+function startPenalty(){}
+</script>
+</body>
+</html>
+
+
